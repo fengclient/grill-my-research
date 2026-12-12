@@ -4,23 +4,17 @@
 
 适用于市场扫描、技术选型、学术综述、历史研究、政策比较、产品策略等主题。它帮助你明确研究要回答什么、哪些证据能回答、什么结果才算有用；默认交付提示词，不自动发起外部研究。
 
-[在支付宝 SkillPay 购买 Grill My Research](https://skillpay.alipay.com/user/product?merchantId=2088702084897672&productId=P0806000211847585)。**¥9.90 一次买断**，付款后获得完整 Skill，可在自己的 Agent 中永久使用所购版本，生成或改写提示词不限次数。
+本项目采用 [Apache-2.0](LICENSE) 开源，可免费使用完整的提示词创作能力。
 
-## SKU 核验服务
+如果它对你有帮助，欢迎[通过支付宝 SkillPay 购买 ¥9.90 一次性买断版](https://skillpay.alipay.com/user/product?merchantId=2088702084897672&productId=P0806000211847585)，支持项目持续维护。开源版与购买版使用同一套核心内容；购买属于自愿支持，不是开源版的使用门槛。买家可永久使用所购版本，生成或改写提示词不限次数，不额外承诺终身更新或专属服务。已有买家权益不变。
 
-本仓库同时开发面向预包装食品和饮料的 SKU 核验服务，使用 DeepSeek 模型与 Search/Fetch 执行“精确 SKU 输入 → Agent 检索 → 原文与规格检查 → JSON/Markdown 报告”。支持本地任务和 veFaaS 同步调用。运行步骤与真实案例见 [SKU Verifier](services/sku-verifier/README.md)。
+## 安装到 WorkBuddy
 
-独立的 [sku-verifier Skill](skills/sku-verifier/SKILL.md) 将这项服务提供给用户自己的 Agent，定价 **¥0.99／次核验任务**，通过支付宝 Machine Pay（AI 按量付费）付款。付款购买一次检索和证据核验，不保证找到精确 SKU 或所有字段。重复领取同一订单的报告不再次执行核验。
+下载 [GitHub Releases](https://github.com/fengclient/grill-my-research/releases) 中的独立 `grill-my-research-X.Y.Z.zip`，在 WorkBuddy 中选择「技能 → 添加技能 → 上传技能」。保留包内 SKILL.md 和全部 references 文件；无需配置 API Key 或单独部署服务。安装后新建会话并输入下面的使用示例。
 
-当前已注册 ¥0.99 的支付宝服务，并在公司火山账号创建独立 Supabase 和网关服务。正式商户密钥与预下单校验通过，付费函数已部署；真实付款及报告交付仍待验收，暂不作为已完成上线的收费服务。接入流程与验证状态见[按次服务发布说明](docs/sku-pay-service.md)。它与上面的 ¥9.90 提示词 Skill 买断商品分开销售。
+这提供本地导入支持，不表示已被 WorkBuddy 官方市场收录。
 
-### 安装 SKU 核验预发布版
-
-从 [sku-verifier-v0.2.0 Release](https://github.com/fengclient/grill-my-research/releases/tag/sku-verifier-v0.2.0) 下载 `sku-verifier-0.2.0.zip`，交给支持 Skill 安装的 Agent，或将全部内容解压到其 `skills/sku-verifier/` 目录。ZIP 根目录是 `SKILL.md`，无需下载整个仓库。
-
-包内包含调用脚本、东方树叶 500 mL 示例、接口说明、实际 HTTPS 服务地址及支付宝买家组件的安装指引。需要 Node.js 20 或以上版本；客户端无需 `npm install`，不需要商户密钥或 DeepSeek API Key。支付宝买家支付组件需按包内指引单独安装。
-
-安装后输入“使用 sku-verifier 核验东方树叶茉莉花茶 500ml”。首次真实支付仍属于验收测试，Agent 应先说明状态并展示 ¥0.99 账单，获得你的确认后才进入支付。
+SKU 核验客户端已迁到 [fengclient/skills](https://github.com/fengclient/skills)，作为独立实验性 Skill 维护，其云端服务仍为 ¥0.99／任务。
 
 ## 使用方式
 
@@ -89,7 +83,7 @@ python3 scripts/check-evals.py evals/results/2026-11-02
 
 ## 版本与发布
 
-提示词 Skill 的版本号以 [VERSION](VERSION) 为准，变化记录在 [CHANGELOG.md](CHANGELOG.md)。它使用 SemVer、带注释的 `vX.Y.Z` 标签和 GitHub Releases；发布包只包含 skill 文件，并附 SHA-256 摘要。SKU Skill 使用自己的 [VERSION](skills/sku-verifier/VERSION) 和独立发布包。
+提示词 Skill 的版本号以 [VERSION](VERSION) 为准，变化记录在 [CHANGELOG.md](CHANGELOG.md)。它使用 SemVer、带注释的 `vX.Y.Z` 标签和 GitHub Releases；发布包包含 skill 文件和开源许可证，并附 SHA-256 摘要。
 
 ```sh
 python3 scripts/build-release.py --evals evals/results/2026-11-02
@@ -104,16 +98,13 @@ python3 scripts/build-release.py --evals evals/results/2026-11-02
 ```text
 grill-my-research/
 ├── README.md
+├── LICENSE
 ├── VERSION
 ├── CHANGELOG.md
-├── skills/
-│   ├── grill-my-research/   # 提示词创作 Skill
-│   └── sku-verifier/        # 按次核验 Skill、客户端与独立版本
-├── services/sku-verifier/   # 研究运行器、内部入口、付费入口与订单迁移
-├── docs/                   # 迁移、安装、两种付费模式的发布说明
-├── evals/                  # 提示词 Skill 行为评测
-├── scripts/                # 评测检查和两个 Skill 的独立打包脚本
-└── tests/                  # 消费者客户端与 SKU 发布包测试
+├── skills/grill-my-research/  # 可独立安装的提示词 Skill
+├── docs/                     # 设计来源、安装和发布说明
+├── evals/                    # 行为评测及既有证据
+└── scripts/                  # 评测校验和发布打包
 ```
 
 | 文件 | 用途 |
@@ -125,4 +116,4 @@ grill-my-research/
 | [docs/migration.md](docs/migration.md) | 原模式的来源、保留项和泛化取舍 |
 | [openai.yaml](skills/grill-my-research/agents/openai.yaml) | Codex 展示信息和默认调用示例 |
 
-`grill-my-research` skill 从 `dt-my-research` 的研究提示词工作流提炼而来，移除了食品／饮料专属数据契约、Kimi 自动执行及市场地图导入流程。其行为评测执行提示词创作；SKU 服务的检索接口测试在服务目录运行。
+`grill-my-research` skill 从 `dt-my-research` 的研究提示词工作流提炼而来，移除了食品／饮料专属数据契约、Kimi 自动执行及市场地图导入流程。其行为评测聚焦提示词创作。

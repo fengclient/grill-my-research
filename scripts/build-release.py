@@ -36,6 +36,10 @@ with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as bundle:
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             bundle.writestr(info, path.read_bytes())
+    license_info = zipfile.ZipInfo('LICENSE', date_time=(1980, 1, 1, 0, 0, 0))
+    license_info.create_system = 3
+    license_info.external_attr = 0o100644 << 16
+    bundle.writestr(license_info, (root / 'LICENSE').read_bytes())
 data = archive.getvalue()
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)

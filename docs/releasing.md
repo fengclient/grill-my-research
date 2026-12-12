@@ -2,11 +2,7 @@
 
 已发布的 `grill-my-research` skill 使用一个版本序列。`VERSION` 是该 skill 版本号的唯一来源；Git 标签使用 `vX.Y.Z`，上传到支付宝 SkillPay 的 ZIP 使用同一版本号命名。
 
-`services/sku-verifier/` 是独立开发中的服务。修改服务时运行 `cd services/sku-verifier && npm test`。原 ZIP 打包脚本只收集 `skills/grill-my-research/`，服务的代码、配置和测试通过服务部署流程交付。
-
-`skills/sku-verifier/` 是独立的按次服务客户端，其版本只取自该目录的 `VERSION`。使用 `python3 scripts/build-sku-release.py` 构建独立 ZIP 与 SHA-256 文件。SKU 发布标签采用 `sku-verifier-vX.Y.Z`，不得覆盖提示词 Skill 的 `vX.Y.Z` 标签。客户端包不含商户密钥或服务端代码。发布包构建成功不代表支付服务已上线，生产验证见[按次服务发布说明](sku-pay-service.md)。
-
-SKU `0.2.0` 作为 GitHub Pre-release 提供独立安装验收。包内记录服务地址和支付宝买家组件安装步骤；解压后应核对所有相对引用、执行打包客户端测试，并用真实服务验证报价与同订单恢复。真实支付由买家自行确认。发布附件为 `sku-verifier-0.2.0.zip` 和对应 `.sha256`，不以 GitHub 自动生成的源码压缩包代替。
+SKU 客户端已迁至 [fengclient/skills](https://github.com/fengclient/skills)，采用独立版本和发布流程。旧 SKU 标签与发布包保持不变。
 
 ## 版本约定
 
@@ -32,7 +28,7 @@ Agent Skills 规范允许在 `metadata` 中放版本，但未要求统一版本�
    python3 scripts/test-release.py
    ```
 
-   后续版本将 `--evals` 换为对应结果目录。脚本验证版本、变更记录和现有评测证据；ZIP 根目录是 `SKILL.md`，仅打包 `skills/grill-my-research/`。固定 ZIP 时间戳和权限，相同输入生成相同字节。`dist/` 不入 Git，不包含仓库文档、评测记录或本地状态。
+   后续版本将 `--evals` 换为对应结果目录。脚本验证版本、变更记录和现有评测证据；ZIP 根目录是 `SKILL.md`，打包 `skills/grill-my-research/` 及根目录 `LICENSE`。固定 ZIP 时间戳和权限，相同输入生成相同字节。`dist/` 不入 Git，不包含仓库文档、评测记录或本地状态。
 
 4. 检查 ZIP、摘要和生成的发布说明，再提交版本变化。发布脚本自测覆盖可重复构建、包内容与摘要，以及无效版本、缺少变更记录、技能改动、额外文件、符号链接和同版本资产冲突。
 5. 将带注释的版本标签推送到提交，创建对应 GitHub Release，附上 ZIP、SHA-256 和发布说明。已发布的标签与资产不覆盖；有错误则发新版本。仓库压缩包不是可直接上传的 skill 包。
@@ -54,4 +50,4 @@ gh release create "v$release_version" \
 
 ## 支付宝 SkillPay 发布
 
-将本次构建的 `dist/grill-my-research-X.Y.Z.zip` 上传到已有的 Grill My Research 商品，沿用 ¥9.90 买断制。提交审核后，核对商品状态与公开购买页。具体步骤见 [SkillPay 发布指南](pay-service.md)。
+将本次构建的 `dist/grill-my-research-X.Y.Z.zip` 上传到已有的 Grill My Research 商品，沿用 ¥9.90 买断制，定位为自愿购买支持，与开源版使用同一套核心内容。提交审核后，核对商品状态与公开购买页。具体步骤见 [SkillPay 发布指南](pay-service.md)。

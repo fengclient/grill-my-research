@@ -16,7 +16,7 @@ for scenario in scenarios:
         target = Path(temporary)
         for directory in ['scripts', 'skills', 'evals']:
             shutil.copytree(root / directory, target / directory)
-        for filename in ['VERSION', 'CHANGELOG.md']:
+        for filename in ['VERSION', 'CHANGELOG.md', 'LICENSE']:
             shutil.copyfile(root / filename, target / filename)
         version = (target / 'VERSION').read_text().strip()
         skill = target / 'skills/grill-my-research'
@@ -48,6 +48,7 @@ for scenario in scenarios:
             with zipfile.ZipFile(dist / name) as bundle:
                 expected = {p.relative_to(skill).as_posix(): p.read_bytes()
                             for p in skill.rglob('*') if p.is_file()}
+                expected['LICENSE'] = (target / 'LICENSE').read_bytes()
                 assert {item: bundle.read(item) for item in bundle.namelist()} == expected
                 assert 'SKILL.md' in bundle.namelist()
             repeated = subprocess.run(command, cwd=target, capture_output=True, text=True)
