@@ -14,14 +14,16 @@ scenarios = ['valid', 'invalid-version', 'missing-changelog', 'changed-skill',
 for scenario in scenarios:
     with tempfile.TemporaryDirectory() as temporary:
         target = Path(temporary)
-        for directory in ['scripts', 'skills', 'evals']:
+        for directory in ['scripts', 'references', 'agents', 'evals']:
             shutil.copytree(root / directory, target / directory)
-        for filename in ['VERSION', 'CHANGELOG.md', 'LICENSE']:
+        for filename in ['SKILL.md', 'VERSION', 'CHANGELOG.md', 'LICENSE']:
             shutil.copyfile(root / filename, target / filename)
         version = (target / 'VERSION').read_text().strip()
-        skill = target / 'skills/grill-my-research'
+        skill = target
         dist = target / 'dist'
         name = f'grill-my-research-{version}.zip'
+        if scenario == 'valid':
+            (target / '.env').write_text('PRIVATE_VALUE=must-not-ship\n')
         if scenario == 'invalid-version':
             (target / 'VERSION').write_text('../invalid\n')
         elif scenario == 'missing-changelog':
@@ -30,9 +32,9 @@ for scenario in scenarios:
             with (skill / 'SKILL.md').open('a') as entry:
                 entry.write('\nChanged after evaluation.\n')
         elif scenario == 'extra-file':
-            (skill / '.unexpected').write_text('Not evaluated.\n')
+            (skill / 'references/.unexpected').write_text('Not evaluated.\n')
         elif scenario == 'symlink':
-            (skill / 'linked-version').symlink_to(target / 'VERSION')
+            (skill / 'references/linked-version').symlink_to(target / 'VERSION')
         elif scenario == 'existing-artifact':
             dist.mkdir()
             (dist / name).write_bytes(b'Previously built content')
@@ -46,8 +48,10 @@ for scenario in scenarios:
             digest = hashlib.sha256(before[name]).hexdigest()
             assert before[f'{name}.sha256'] == f'{digest}  {name}\n'.encode()
             with zipfile.ZipFile(dist / name) as bundle:
-                expected = {p.relative_to(skill).as_posix(): p.read_bytes()
-                            for p in skill.rglob('*') if p.is_file()}
+                expected = {'SKILL.md': (skill / 'SKILL.md').read_bytes()}
+                expected.update({p.relative_to(skill).as_posix(): p.read_bytes()
+                                 for directory in ('references', 'agents')
+                                 for p in (skill / directory).rglob('*') if p.is_file()})
                 expected['LICENSE'] = (target / 'LICENSE').read_bytes()
                 assert {item: bundle.read(item) for item in bundle.namelist()} == expected
                 assert 'SKILL.md' in bundle.namelist()

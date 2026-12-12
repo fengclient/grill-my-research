@@ -19,7 +19,7 @@
 在能够读取本仓库文件的 Agent 中输入：
 
 ```text
-请读取本仓库的 skills/grill-my-research/SKILL.md，使用 grill-my-research：
+请读取本仓库的 SKILL.md，使用 grill-my-research：
 我想研究开源知识库的技术选型，用于一个 20 人的研发团队。
 先帮我找出问题中的盲点，再生成 Deep Research 提示词。
 ```
@@ -52,18 +52,18 @@ $grill-my-research 我想了解远程办公是否影响研发团队的创新能�
 
 ## 安装到 Codex
 
-Skill 位于 `skills/grill-my-research/`，无运行时依赖。在仓库根目录执行下列命令，将整个 skill 目录的内容复制到个人技能目录；如果已有同名 skill，命令会停止，以免覆盖：
+Skill 入口位于根目录 `SKILL.md`，无运行时依赖。在仓库根目录执行下列命令，将技能运行文件复制到个人技能目录；如果已有同名 skill，命令会停止，以免覆盖：
 
 ```sh
 skill_parent="${CODEX_HOME:-$HOME/.codex}/skills"
 skill_target="$skill_parent/grill-my-research"
 mkdir -p "$skill_parent"
 if mkdir "$skill_target"; then
-  cp -R skills/grill-my-research/. "$skill_target/"
+  cp -R SKILL.md references agents LICENSE "$skill_target/"
 fi
 ```
 
-重新开启会话后使用 `$grill-my-research`。也可以不安装，直接要求 Agent 读取仓库中的 `skills/grill-my-research/SKILL.md`。
+重新开启会话后使用 `$grill-my-research`。也可以不安装，直接要求 Agent 读取仓库中的 `SKILL.md`。
 
 ## 评测
 
@@ -99,7 +99,9 @@ grill-my-research/
 ├── LICENSE
 ├── VERSION
 ├── CHANGELOG.md
-├── skills/grill-my-research/  # 可独立安装的提示词 Skill
+├── SKILL.md                 # Skill 入口
+├── references/              # 提示词写法与示例
+├── agents/                  # Agent 展示配置
 ├── docs/                     # 设计来源、安装和发布说明
 ├── evals/                    # 行为评测及既有证据
 └── scripts/                  # 评测校验和发布打包
@@ -107,11 +109,11 @@ grill-my-research/
 
 | 文件 | 用途 |
 | --- | --- |
-| [SKILL.md](skills/grill-my-research/SKILL.md) | Skill 入口、追问原则和生成流程 |
-| [research-brief.md](skills/grill-my-research/references/research-brief.md) | 研究对话与适时结束追问的方法 |
-| [prompt-template.md](skills/grill-my-research/references/prompt-template.md) | 可裁剪的提示词骨架与交付检查 |
-| [examples.md](skills/grill-my-research/references/examples.md) | 历史理解、技术选择完整示例及跨领域行为案例 |
+| [SKILL.md](SKILL.md) | Skill 入口、追问原则和生成流程 |
+| [research-brief.md](references/research-brief.md) | 研究对话与适时结束追问的方法 |
+| [prompt-template.md](references/prompt-template.md) | 可裁剪的提示词骨架与交付检查 |
+| [examples.md](references/examples.md) | 历史理解、技术选择完整示例及跨领域行为案例 |
 | [docs/migration.md](docs/migration.md) | 原模式的来源、保留项和泛化取舍 |
-| [openai.yaml](skills/grill-my-research/agents/openai.yaml) | Codex 展示信息和默认调用示例 |
+| [openai.yaml](agents/openai.yaml) | Codex 展示信息和默认调用示例 |
 
 `grill-my-research` skill 从 `dt-my-research` 的研究提示词工作流提炼而来，移除了食品／饮料专属数据契约、Kimi 自动执行及市场地图导入流程。其行为评测聚焦提示词创作。

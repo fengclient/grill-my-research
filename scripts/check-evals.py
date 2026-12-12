@@ -27,8 +27,10 @@ try:
     actual = [(row['case_id'], row['model']) for row in runs]
     if set(actual) != expected or len(actual) != len(expected):
         errors.append('case/model matrix is missing, duplicated or unexpected')
-    skill = root / 'skills/grill-my-research'
-    current_files = {str(p.relative_to(skill)) for p in skill.rglob('*') if p.is_file()}
+    skill = root
+    current_files = {'SKILL.md'} | {str(p.relative_to(skill))
+                     for directory in ('references', 'agents')
+                     for p in (skill / directory).rglob('*') if p.is_file()}
     if set(manifest['skill_sha256']) != current_files:
         errors.append('skill file inventory changed')
     for name, digest in manifest['skill_sha256'].items():

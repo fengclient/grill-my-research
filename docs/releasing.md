@@ -26,7 +26,7 @@ Agent Skills 规范允许在 `metadata` 中放版本，但未要求统一版本�
    python3 scripts/test-release.py
    ```
 
-   后续版本将 `--evals` 换为对应结果目录。脚本验证版本、变更记录和现有评测证据；ZIP 根目录是 `SKILL.md`，打包 `skills/grill-my-research/` 及根目录 `LICENSE`。固定 ZIP 时间戳和权限，相同输入生成相同字节。`dist/` 不入 Git，不包含仓库文档、评测记录或本地状态。
+   后续版本将 `--evals` 换为对应结果目录。脚本验证版本、变更记录和现有评测证据；ZIP 根目录是 `SKILL.md`，仅打包根目录的 `SKILL.md`、`references/`、`agents/` 和 `LICENSE`。固定 ZIP 时间戳和权限，相同输入生成相同字节。`dist/` 不入 Git，不包含仓库文档、评测记录或本地状态。
 
 4. 检查 ZIP、摘要和生成的发布说明，再提交版本变化。发布脚本自测覆盖可重复构建、包内容与摘要，以及无效版本、缺少变更记录、技能改动、额外文件、符号链接和同版本资产冲突。
 5. 将带注释的版本标签推送到提交，创建对应 GitHub Release，附上 ZIP、SHA-256 和发布说明。已发布的标签与资产不覆盖；有错误则发新版本。仓库压缩包不是可直接上传的 skill 包。

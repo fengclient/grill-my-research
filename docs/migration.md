@@ -2,7 +2,7 @@
 
 本次提炼基于 `dt-my-research` 工作区内的 `fnb-research-import` skill（入口元数据版本 `0.12.0`）。迁移的是提示词创作模式；原工作区未被修改，研究数据、客户材料和运行记录未复制到本仓库。
 
-本仓库的技能入口为 [skills/grill-my-research/SKILL.md](../skills/grill-my-research/SKILL.md)。该目录包含运行所需的全部技能文件，可独立安装；仓库根目录的 README 和本迁移说明不属于技能安装包。
+本仓库的技能入口为 [SKILL.md](../SKILL.md)。根目录的 `SKILL.md`、`references/` 与 `agents/` 包含运行所需的全部技能文件，可独立安装；仓库根目录的 README 和本迁移说明不属于技能安装包。
 
 ## 来源定位
 

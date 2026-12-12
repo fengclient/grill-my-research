@@ -21,8 +21,11 @@ section = re.search(rf'^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}\n(
                     changelog, re.MULTILINE | re.DOTALL)
 if not section or not section.group(1).strip():
     sys.exit('CHANGELOG.md needs a dated, nonempty entry for VERSION.')
-skill = root / 'skills/grill-my-research'
-if any(path.is_symlink() for path in skill.rglob('*')):
+skill = root
+entries = [skill / 'SKILL.md', skill / 'LICENSE', skill / 'references', skill / 'agents']
+paths = [skill / 'SKILL.md'] + [path for directory in ('references', 'agents')
+                                for path in (skill / directory).rglob('*')]
+if any(path.is_symlink() for path in entries + paths):
     sys.exit('Release packages must not contain symbolic links.')
 result = subprocess.run([sys.executable, str(root / 'scripts/check-evals.py'), str(args.evals.resolve())], cwd=root)
 if result.returncode:
@@ -30,7 +33,7 @@ if result.returncode:
 
 archive = io.BytesIO()
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as bundle:
-    for path in sorted(skill.rglob('*')):
+    for path in sorted(paths):
         if path.is_file():
             info = zipfile.ZipInfo(path.relative_to(skill).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
             info.create_system = 3
