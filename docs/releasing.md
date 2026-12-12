@@ -2,8 +2,6 @@
 
 已发布的 `grill-my-research` skill 使用一个版本序列。`VERSION` 是该 skill 版本号的唯一来源；Git 标签使用 `vX.Y.Z`，上传到支付宝 SkillPay 的 ZIP 使用同一版本号命名。
 
-SKU 客户端已迁至 [fengclient/skills](https://github.com/fengclient/skills)，采用独立版本和发布流程。旧 SKU 标签与发布包保持不变。
-
 ## 版本约定
 
 按 `MAJOR.MINOR.PATCH` 判断使用者是否需要调整用法：

@@ -14,8 +14,6 @@
 
 这提供本地导入支持，不表示已被 WorkBuddy 官方市场收录。
 
-SKU 核验客户端已迁到 [fengclient/skills](https://github.com/fengclient/skills)，作为独立实验性 Skill 维护，其云端服务仍为 ¥0.99／任务。
-
 ## 使用方式
 
 在能够读取本仓库文件的 Agent 中输入：
