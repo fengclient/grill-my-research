@@ -1,4 +1,6 @@
-# grill-my-research
+# 深度研究提示词助手 · Grill My Research
+
+<img src="assets/logo.png" alt="深度研究提示词助手 Logo" width="128" />
 
 通过有针对性的追问，把模糊的研究想法变成可直接交给 Deep Research 工具执行的提示词。
 
@@ -10,7 +12,7 @@
 
 ## 安装到 WorkBuddy
 
-下载 [GitHub Releases](https://github.com/fengclient/grill-my-research/releases) 中的独立 `grill-my-research-X.Y.Z.zip`，在 WorkBuddy 中选择「技能 → 添加技能 → 上传技能」。保留包内 SKILL.md 和全部 references 文件；无需配置 API Key 或单独部署服务。安装后新建会话并输入下面的使用示例。
+下载 [GitHub Releases](https://github.com/fengclient/grill-my-research/releases) 中的独立 `grill-my-research-X.Y.Z.zip`（开放平台发布使用 `grill-my-research-X.Y.Z-workbuddy.zip`），在 WorkBuddy 中选择「技能 → 添加技能 → 上传技能」。保留包内 SKILL.md 和全部 references 文件；无需配置 API Key 或单独部署服务。安装后新建会话并输入下面的使用示例。
 
 这提供本地导入支持，不表示已被 WorkBuddy 官方市场收录。
 

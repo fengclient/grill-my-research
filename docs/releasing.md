@@ -49,3 +49,13 @@ gh release create "v$release_version" \
 ## 支付宝 SkillPay 发布
 
 将本次构建的 `dist/grill-my-research-X.Y.Z.zip` 上传到已有的 Grill My Research 商品，沿用 ¥9.90 买断制，定位为自愿购买支持，与开源版使用同一套核心内容。提交审核后，核对商品状态与公开购买页。具体步骤见 [SkillPay 发布指南](pay-service.md)。
+
+## WorkBuddy 开放平台
+
+中文名称为“深度研究提示词助手”。中英文展示名称与描述维护在 [publishing/workbuddy.json](../publishing/workbuddy.json)，Logo 原图位于 [assets/logo.png](../assets/logo.png)。版本号只维护根目录 VERSION。
+
+```sh
+python3 scripts/build-release.py --evals evals/results/2026-11-02 --workbuddy
+```
+
+上传 `dist/grill-my-research-X.Y.Z-workbuddy.zip`。构建脚本将版本、中英文名称与描述写入包内 SKILL.md 的 frontmatter，并包含 Logo；不会修改已评测的技能正文或旧评测证据。平台头像可单独上传原图，按页面要求裁剪。普通 Agent 安装仍可使用通用包。

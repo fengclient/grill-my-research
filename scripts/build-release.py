@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -12,6 +13,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description='Validate evidence and build a skill-only release archive.')
 parser.add_argument('--evals', required=True, type=Path, help='Behavioral evaluation result directory')
+parser.add_argument('--workbuddy', action='store_true', help='Include WorkBuddy display metadata and logo')
 args = parser.parse_args()
 version = (root / 'VERSION').read_text(encoding='utf-8').strip()
 if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
@@ -31,22 +33,40 @@ result = subprocess.run([sys.executable, str(root / 'scripts/check-evals.py'), s
 if result.returncode:
     sys.exit(result.returncode)
 
+content = {path.relative_to(skill).as_posix(): path.read_bytes()
+           for path in paths if path.is_file()}
+content['LICENSE'] = (root / 'LICENSE').read_bytes()
+if args.workbuddy:
+    metadata_path = root / 'publishing/workbuddy.json'
+    logo_path = root / 'assets/logo.png'
+    if any(path.is_symlink() for path in (metadata_path, logo_path, logo_path.parent)):
+        sys.exit('Publishing assets must not contain symbolic links.')
+    metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
+    fields = {'display_name', 'display_name_en', 'description_zh', 'description_en'}
+    if set(metadata) != fields or any(not isinstance(value, str) or not value.strip()
+                                      for value in metadata.values()):
+        sys.exit('WorkBuddy display metadata is incomplete or invalid.')
+    metadata = {'version': version, **metadata}
+    entry = content['SKILL.md'].decode('utf-8')
+    if not entry.startswith('---\n'):
+        sys.exit('SKILL.md must start with YAML frontmatter.')
+    additions = ''.join(f'{key}: {json.dumps(value, ensure_ascii=False)}\n'
+                        for key, value in metadata.items())
+    content['SKILL.md'] = entry.replace('---\n', '---\n' + additions, 1).encode('utf-8')
+    content['assets/logo.png'] = logo_path.read_bytes()
+
 archive = io.BytesIO()
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as bundle:
-    for path in sorted(paths):
-        if path.is_file():
-            info = zipfile.ZipInfo(path.relative_to(skill).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            bundle.writestr(info, path.read_bytes())
-    license_info = zipfile.ZipInfo('LICENSE', date_time=(1980, 1, 1, 0, 0, 0))
-    license_info.create_system = 3
-    license_info.external_attr = 0o100644 << 16
-    bundle.writestr(license_info, (root / 'LICENSE').read_bytes())
+    for filename, body in sorted(content.items()):
+        info = zipfile.ZipInfo(filename, date_time=(1980, 1, 1, 0, 0, 0))
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        bundle.writestr(info, body)
 data = archive.getvalue()
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)
-name = f'grill-my-research-{version}.zip'
+suffix = '-workbuddy' if args.workbuddy else ''
+name = f'grill-my-research-{version}{suffix}.zip'
 digest = hashlib.sha256(data).hexdigest()
 artifacts = {
     name: data,

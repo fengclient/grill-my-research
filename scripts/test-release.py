@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ scenarios = ['valid', 'invalid-version', 'missing-changelog', 'changed-skill',
 for scenario in scenarios:
     with tempfile.TemporaryDirectory() as temporary:
         target = Path(temporary)
-        for directory in ['scripts', 'references', 'agents', 'evals']:
+        for directory in ['scripts', 'references', 'agents', 'evals', 'publishing', 'assets']:
             shutil.copytree(root / directory, target / directory)
         for filename in ['SKILL.md', 'VERSION', 'CHANGELOG.md', 'LICENSE']:
             shutil.copyfile(root / filename, target / filename)
@@ -58,6 +59,27 @@ for scenario in scenarios:
             repeated = subprocess.run(command, cwd=target, capture_output=True, text=True)
             assert repeated.returncode == 0, repeated.stderr
             assert before == {path.name: path.read_bytes() for path in dist.iterdir()}
+            wb_command = command + ['--workbuddy']
+            wb_result = subprocess.run(wb_command, cwd=target, capture_output=True, text=True)
+            assert wb_result.returncode == 0, wb_result.stderr
+            wb_path = dist / f'grill-my-research-{version}-workbuddy.zip'
+            wb_bytes = wb_path.read_bytes()
+            with zipfile.ZipFile(wb_path) as bundle:
+                assert set(bundle.namelist()) == set(expected) | {'assets/logo.png'}
+                entry = bundle.read('SKILL.md').decode()
+                original = (skill / 'SKILL.md').read_text()
+                metadata = json.loads((target / 'publishing/workbuddy.json').read_text())
+                additions = ''.join(f'{key}: {json.dumps(value, ensure_ascii=False)}\n'
+                                    for key, value in {'version': version, **metadata}.items())
+                assert entry == original.replace('---\n', '---\n' + additions, 1)
+                for filename, data in expected.items():
+                    if filename != 'SKILL.md':
+                        assert bundle.read(filename) == data
+                assert bundle.read('assets/logo.png') == (target / 'assets/logo.png').read_bytes()
+            assert subprocess.run(wb_command, cwd=target, capture_output=True).returncode == 0
+            assert wb_path.read_bytes() == wb_bytes
+            (target / 'publishing/workbuddy.json').write_text('{}')
+            assert subprocess.run(wb_command, cwd=target, capture_output=True).returncode != 0
         elif scenario == 'existing-artifact':
             assert list(dist.iterdir()) == [dist / name]
             assert (dist / name).read_bytes() == b'Previously built content'

@@ -16,3 +16,4 @@ jobs:
       - run: python scripts/test-evals.py
       - run: python scripts/test-release.py
       - run: python scripts/build-release.py --evals evals/results/2026-11-02
+      - run: python scripts/build-release.py --evals evals/results/2026-11-02 --workbuddy
