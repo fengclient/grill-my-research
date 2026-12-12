@@ -58,4 +58,4 @@ gh release create "v$release_version" \
 python3 scripts/build-release.py --evals evals/results/2026-11-02 --workbuddy
 ```
 
-上传 `dist/grill-my-research-X.Y.Z-workbuddy.zip`。构建脚本将版本、中英文名称与描述写入包内 SKILL.md 的 frontmatter，并包含 Logo；不会修改已评测的技能正文或旧评测证据。平台头像可单独上传原图，按页面要求裁剪。普通 Agent 安装仍可使用通用包。
+上传 `dist/grill-my-research-X.Y.Z-workbuddy.zip`。构建脚本将版本、中英文名称与描述写入包内 SKILL.md 的 frontmatter，并包含 Logo；不会修改已评测的技能正文或旧评测证据。平台头像上传 [assets/logo-512.png](../assets/logo-512.png)，它由原图等比例缩小至平台要求的 512×512；保留原图供后续使用。普通 Agent 安装仍可使用通用包。
